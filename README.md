@@ -70,3 +70,7 @@ python3 build.py 200-p1.p1 path/to/vasmm68k_mot
 ```
 
 This writes `200-p1.p1.hazard-trainer.ips`, as the Docker build does.
+
+## Acknowledgments
+
+This code was generated with [Claude](https://claude.ai) with reference to the [ntm-decomp](https://github.com/blakebratcher/ntm-decomp) repository, a byte-exact decompilation of Neo Turf Masters / Big Tournament Golf for Neo Geo.
