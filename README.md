@@ -1,7 +1,8 @@
 # Neo Turf Masters: distance from a bad lie
 
-While you choose a club, hold D to show how far it goes from the current lie. The number
-appears directly above the club's printed distance. It works in rough, deep
+While you choose a club, hold D to show how far it goes from the current lie, and what
+percentage of its printed distance that is, such as `79% 158y`. This appears directly above the
+club's printed distance. It works in rough, deep
 rough, bunkers and other penalised lies, but not on the tee, fairway or green, or with the
 putter. It disappears when you release D or lock in the shot power. In a two-player game, only
 the player whose turn it is can use it. Shots play exactly as before.
@@ -29,11 +30,11 @@ The values were measured by running the game's own shot code for every golfer, l
 | `0x155B08` | `0x055B08` | 6 | call, each frame while choosing a club |
 | `0x155BF6` | `0x055BF6` | 6 | call, each frame while the club changes |
 | `0x155C28` | `0x055C28` | 6 | call, when club selection ends |
-| `0x1E0000` | `0x0E0000` | 778 | code and distance table, in unused space |
+| `0x1E0000` | `0x0E0000` | 854 | code and distance table, in unused space |
 
 ## Building the patch
 
-Building the patch requires the original `200-p1.p1` ROM file (extracted from `turfmast.zip`). The build scripts analyze the ROM to generate an accurate patch file.
+Building the patch requires the original `200-p1.p1` ROM file (extracted from `turfmast.zip`). The build script analyzes the ROM to generate an accurate patch file.
 
 **Before building, extract `200-p1.p1` from `turfmast.zip` and place it in this directory.**
 
@@ -65,7 +66,6 @@ There is no macOS or Linux ARM binary there, so use Docker on those. The Dockerf
 Then run:
 ```
 pip install -r requirements.txt
-python3 gen_distances.py 200-p1.p1 > distances.inc
 python3 build.py 200-p1.p1 path/to/vasmm68k_mot
 ```
 

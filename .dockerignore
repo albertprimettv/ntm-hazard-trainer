@@ -1,6 +1,5 @@
 *
 !200-p1.p1
 !build.py
-!gen_distances.py
 !lie_distance.s
 !requirements.txt

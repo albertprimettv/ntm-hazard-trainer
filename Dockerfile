@@ -6,8 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 WORKDIR /work
 COPY . .
-RUN python3 gen_distances.py 200-p1.p1 > distances.inc && \
-    python3 build.py 200-p1.p1 /usr/local/bin/vasmm68k_mot
+RUN python3 build.py 200-p1.p1 /usr/local/bin/vasmm68k_mot
 
 FROM scratch
 COPY --from=builder /work/200-p1.p1.hazard-trainer.ips /200-p1.p1.hazard-trainer.ips

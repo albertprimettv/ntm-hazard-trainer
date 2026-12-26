@@ -1,7 +1,7 @@
 ; Neo Turf Masters: show what the selected club really does from a bad lie.
 ;
 ; While D is held, draws the lie-adjusted distance directly above the club's printed
-; distance. Nothing is shown on the tee, fairway or green, or
+; distance, and to its left what percentage of the printed distance that is. Nothing is shown on the tee, fairway or green, or
 ; while the putter is selected. Assembled by build.py with vasmm68k_mot -Fbin.
 
 PLAYER_REC   equ $107076         ; -> current player's record: +1 golfer, +3 bunker depth
@@ -16,17 +16,18 @@ HELD         equ $10d52a         ; buttons held by the active player
 BUTTON_D     equ 7
 SHOT_CLOCK   equ $107084
 
+BAGS         equ $8318e          ; per golfer -> per club: printed yards * 4, name
 BCD_CONVERT  equ $56826          ; d0.w -> BCD in d0
-DRAW_NUMBER  equ $567c2          ; d0 = BCD, d1 = palette<<12|bank<<8, a1 = VRAM address
 RELEASE      equ $598            ; actor_release_children
 VRAM_ADDR    equ $3c0000         ; address word, then data word
 
 ; Text layer cells are $7000 + column*32 + row. The printed distance is at
 ; columns 20-22, rows 27-28, and its "Y" at column 23. This goes on row 26.
-NUMBER_CELL  equ $727a           ; column 19 (4 digits, the first always blank)
-UNIT_CELL    equ $72fa           ; column 23
+PERCENT_CELL equ $71fa           ; columns 15-17, "%" at 18
+NUMBER_CELL  equ $729a           ; columns 20-22, "y" at 23
+CELLS        equ 9               ; columns 15-23
 FONT         equ $2300           ; palette 2, the outlined font of the REST readout
-EMPTY        equ $00ff           ; the tile the game clears the layer with
+BORDER       equ $c664           ; the panel's black top edge, which the number covers
 
              org $e0000
 
@@ -75,22 +76,53 @@ draw:        btst    #BUTTON_D,HELD.l
              add.w   d1,d0
              add.w   d2,d0
              lea     distances(pc),a1
+             moveq   #0,d5
+             move.b  (a1,d0.w),d5
+             moveq   #0,d0
+             move.b  1(a0),d0
+             lsl.w   #2,d0
+             lea     BAGS.l,a1
+             movea.l (a1,d0.w),a1
+             lsl.w   #2,d2
              moveq   #0,d1
-             move.b  (a1,d0.w),d1
-             move.w  d1,d0
-             jsr     BCD_CONVERT.l
-             andi.l  #$ffff,d0
-             movea.w #NUMBER_CELL,a1
-             move.w  #FONT,d1
-             jsr     DRAW_NUMBER.l
-             move.w  #UNIT_CELL,d0
-             move.w  #FONT+'y',d1
-             movem.w d0-d1,VRAM_ADDR.l
+             move.w  (a1,d2.w),d1
+             move.w  d5,d0
+             mulu.w  #4*100,d0
+             move.w  d1,d2
+             lsr.w   #1,d1               ; round to nearest
+             add.l   d1,d0
+             divu.w  d2,d0
+             move.w  #PERCENT_CELL,d1
+             move.w  #FONT+'%',d6
+             bsr.s   number
+             move.w  d5,d0
+             move.w  #NUMBER_CELL,d1
+             move.w  #FONT+'y',d6
+
+; d0.w = value up to 999, d1.w = first cell, d6.w = tile that follows the 3 digits.
+number:      jsr     BCD_CONVERT.l
+             lsl.w   #4,d0
+             moveq   #0,d2               ; nonzero once a digit has been drawn
+             moveq   #2,d3
+.digit:      rol.w   #4,d0
+             moveq   #$f,d4
+             and.w   d0,d4
+             or.w    d4,d2
+             bne.s   .show
+             tst.w   d3
+             beq.s   .show
+             move.w  #BORDER,d4
+             bra.s   .put
+.show:       addi.w  #FONT+'0',d4
+.put:        movem.w d1/d4,VRAM_ADDR.l
+             addi.w  #32,d1
+             dbra    d3,.digit
+             movem.w d1/d6,VRAM_ADDR.l
              rts
 
-erase:       move.w  #NUMBER_CELL,d0
-             move.w  #EMPTY,d1
-             moveq   #4,d2
+erase:       move.w  #PERCENT_CELL,d0
+             move.w  #BORDER,d1
+             moveq   #CELLS-1,d2
 .cell:       movem.w d0-d1,VRAM_ADDR.l
              addi.w  #32,d0
              dbra    d2,.cell
