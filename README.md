@@ -7,6 +7,10 @@ rough, bunkers and other penalised lies, but not on the tee, fairway or green, o
 putter. It disappears when you release D or lock in the shot power. In a two-player game, only
 the player whose turn it is can use it. Shots play exactly as before.
 
+![Landolt in the rough with D held: the 2-iron's printed distance is 220 yards, and the display above it reads 68% 149y](screenshot.png)
+
+*Landolt in the rough with D held. His 2-iron is printed as 220 yards, but effective distance is 149 yards or 68% power.*
+
 ## Applying the patch
 
 You need the `.ips` patch file: `200-p1.p1.hazard-trainer.ips`. To apply it to your ROM:
@@ -22,6 +26,9 @@ Printed distance x (carry from this lie / carry from the fairway), for a straigh
 shot on flat ground without wind. The game's lie penalty reduces launch speed, so the distance
 lost is larger than the penalty in its table: 92% of the speed is about 78% of the distance.
 The values were measured by running the game's own shot code for every golfer, lie and club.
+
+These values differ from the ones on the [Mizuumi wiki](https://mizuumi.wiki/w/Neo_Turf_Masters)
+because they are calculated from the game itself.
 
 ## What it changes
 
